@@ -1,12 +1,12 @@
-
 ---------- Create initial list entries ----------
 BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS favorite_songs_of_year;
 
-CREATE TABLE IF NOT EXISTS favorite_songs_of_year.lists (
+CREATE TABLE IF NOT EXISTS favorite_songs_of_year.lists
+(
     year         INT PRIMARY KEY CHECK (year BETWEEN 1900 AND 2100),
-    comment      TEXT NOT NULL,
+    comment      TEXT        NOT NULL,
     date_created TIMESTAMPTZ NOT NULL DEFAULT now(),
     date_updated TIMESTAMPTZ
 );
@@ -15,7 +15,8 @@ CREATE TABLE IF NOT EXISTS favorite_songs_of_year.lists (
 CREATE OR REPLACE FUNCTION favorite_songs_of_year.set_comments_date_updated()
     RETURNS TRIGGER
     LANGUAGE plpgsql
-AS $function$
+AS
+$function$
 BEGIN
     NEW.date_updated := now();
     RETURN NEW;
@@ -26,26 +27,58 @@ DROP TRIGGER IF EXISTS set_comments_date_updated
     ON favorite_songs_of_year.lists;
 
 CREATE TRIGGER set_comments_date_updated
-    BEFORE UPDATE OF comment ON favorite_songs_of_year.lists
+    BEFORE UPDATE OF comment
+    ON favorite_songs_of_year.lists
     FOR EACH ROW
     WHEN (OLD.comment IS DISTINCT FROM NEW.comment)
 EXECUTE FUNCTION favorite_songs_of_year.set_comments_date_updated();
 
 ---------- Initial comments ----------
 INSERT INTO favorite_songs_of_year.lists (year, comment)
-VALUES
-    (2017, '2017 was the first year I made this list, and was before I made the rule of only one song per artist.  Looking back on it, I most definitely would switch out about half the songs with other ones released that year.  I find this to be the case with every year, however.  Sometimes it''s because my taste in music evolves, but it mostly seems to be because I start listening to a song the year after it''s released, especially if it was late in the year.  This is the year where it''s the former rather than the latter, however.' || E'\n\n' || 'Out of my existing list, though, the three that I''ve kept listening to consistently since are Bear Claws, How Do You Feel?, and Less Than.'),
-    (2018, 'After not liking that my 2017 list contained a couple songs from the same artist, I decided to impose the rule of no more than one song per artist.  An artist/band being featured on another artist/band''s song is okay, but it explicitly cannot be their song.  This made it more interesting for me since not only did I have to narrow down to a single song off of an album, I had to listen to songs and albums by other artists I may not have listened to before.' || E'\n\n' || 'As far as songs I would switch out with other ones released in 2018, I would probably switch out only a couple at most.  I really enjoyed most of the music I listened to that year and haven''t discovered more than a couple songs released in 2018 since that I would replace the others with.' || E'\n\n' || 'Out of my existing list, the three I''ve continued listening to the most is difficult to pin down, but most likely Starlight, What is Love?, and Voices in My Head.'),
-    (2019, 'This year actually was somewhat difficult to get enough songs for the list.  There were five albums that I primarily listened to because they were so good, meaning I didn''t listen to more artists I would have liked to because I had those albums almost exclusively on repeat at various times throughout the year.  If I did not create the rule of no more than one song per artist this list would have consisted of songs primarily by FEVER 333, BABYMETAL, TWICE, and The Maine.  I''m pretty sure the entire summer of 2019 I listened to almost exclusively FEVER 333, and October and November seemed as if BABYMETAL and TWICE had a reservation for my time.  I ultimately decided on enough songs to consist of a solid list, though.' || E'\n\n' || 'As with 2018, there''s one song, maybe two I would switch out with a song on this list, but overall I think the list was a pretty good one.' || E'\n\n' || 'Out of my existing list, the three I''ve continued listening to the most, without question, are Brand New Day, LOVE FOOLISH, and THE INNOCENT.'),
-    (2020, 'TWICE makes their third appearance, as does BABYMETAL (even if it is just a feature)!  If I had been more into TWICE in 2017, they would have made an appearance every year since I''ve started this.  Overall, I was somewhat pleased with the music released in 2020.  System of a Down, a favorite of mine, released their first music in over a decade.  Selena Gomez and DREAMCATCHER, a new find for me, had superb albums released at the beginning of the year (I vividly remember this because of COVID), so it was difficult picking one song from each album.  Besides those and the FEVER 333 song, though, I kind of struggled to really get a solid top 13.  John the Ghost is the singer for one of my favorite bands that has made many appearances already (The Maine), so that wasn''t very difficult, but otherwise there are a few songs I haven''t listened to much since.  I had hoped that quarantine would provide artists with some more time, but of course they may have easily just taken it as time off.  I had several concerts lined up for this year, and every single one got cancelled, so it would make sense.' || E'\n\n' || 'Out of this year, the three songs I''ve continued to listen to are A Sweeter Place, UP NO MORE, and PRESENCE IS STRENGTH.'),
-    (2021, 'This year was, like 2019, a bit difficult to compile.  Most of the songs are songs I listened to towards the beginning of the year.  TWICE again makes an appearance, and another K-Pop artist (IU) makes a first appearance.  I''ve listened to several of the artists on the list previously, so it was nice to hear their newer music and to say I''m still a fan.  The Hunna was a band I discovered at a show for Jimmy Eat World years ago, so I was happy to enjoy some of their newer music.  As for some of the others (The Blue Stones, ERRA, IU, and Teenage Wrist), I loved discovering their music this year and obsessively listening to it.  While I was down in Georgia for work, these artists accompanied me while I was sitting in a warehouse for 11 hours a day.' || E'\n\n' || 'For this year, the three songs that I''ve religiously listened to are Bad Place, Lilac, and Always The Same.  Lilac is a song I listened to over 40 times in a single day while I was in Georgia, for example!  I can''t say I''m proud of that detail.'),
-    (2022, 'This was once again another year that I found it difficult to find enough new music to fill the list.  ERRA and The Blue Stones make a return, and Electric Callboy was a fantastic discovery!  I was not surprised that TWICE made the list again.  When I first listened to Talk that Talk I wasn''t that impressed, but it quickly became one of my favorites of theirs.' || E'\n\n' || 'Despite the trouble I had with finding songs to add to the list, I listen to most of the songs on this list a lot to this day.  Now that I''ve given more music from the year a chance there are songs I would certainly swap out with others that are on the list, but overall I enjoyed it.  The three songs on this list that I listen to the most still today are Neon, Loved You a Little, and Talk that Talk.'),
-    (2023, 'Finally, for the first time since I started this list, Avenged Sevenfold released a new album (their first since 2016).  Avenged Sevenfold has been my all time favorite band since 2008, so I always celebrate new music from them.  In 2017 they began "evolving" their album from 2016 by adding covers, but I didn''t quite want to add them to the list.  Besides that, there are several new additions that I am happy to have learned about (notably Calva Louise and Make Them Suffer).  MISAMO was a bit of a sheepish addition, however, since they''re a subunit of TWICE.' || E'\n\n' || 'I still find myself listening to nearly every song on this list, and besides maybe one or two I can''t think of many other songs I would replace something on this list with.  Out of the songs on it, though, I''d say that the three songs I continue to listen to the most to this day are Cosmic, Ghost Of Me, and Essence.'),
-    (2024, 'Unlike a couple of the previous years, I found it difficult to actually trim this down to just 13. Unsurprisingly, TWICE has made it once again, and I''m sure this will be the case for 2025. I''m writing this retrospective a bit earlier than I have in previous years, so I only have maybe one or two songs that I''d replace in this list now.  Overall, however, I do like how diverse the music in this list seems to be, genre-wise; it''s a pretty solid representation of the music I listen to.  Little Big is a group my sister, friend, and I have been listening to since late 2019.  They''re a weird Russian rave group that makes some funny music and great music videos, and my sister, my friend, and I have gone to Chicago and Detroit to see them live now, and it was great both times.' || E'\n\n' || 'Out of the songs in 2024, the three I certainly listen to the most still are RATATA, Suffocate, and Good Graces.'),
-    (2025, 'This year was surprisingly pretty difficult to narrow down to only 13 songs. Avenged Sevenfold is my favorite band, as I''ve mentioned, but they released a song that wasn''t even close to making the cut. TWICE even just barely made it as well. Although I''m not a Sleep Token fan, Caramel is an incredible song, and it ended up being my most played song of the year, so it''s no surprise that made the list. Three Days Grace was a surprising entry, too! The very first song I ever learned on guitar was Animal I Have Become over 15 years ago, and I stopped listening once Adam Gontier left, so it was refreshing being able to include them finally. Despite having not watched K-Pop Demon Hunters, Golden was a must include, considering I AM by IVE was included a couple years ago and Golden sounds almost identical to that song. 2025 was actually a pretty great year for music.')
+VALUES (2017,
+        '2017 was the first year I made this list, and was before I made the rule of only one song per artist.  Looking back on it, I most definitely would switch out about half the songs with other ones released that year.  I find this to be the case with every year, however.  Sometimes it''s because my taste in music evolves, but it mostly seems to be because I start listening to a song the year after it''s released, especially if it was late in the year.  This is the year where it''s the former rather than the latter, however.' ||
+        E'\n\n' ||
+        'Out of my existing list, though, the three that I''ve kept listening to consistently since are Bear Claws, How Do You Feel?, and Less Than.'),
+       (2018,
+        'After not liking that my 2017 list contained a couple songs from the same artist, I decided to impose the rule of no more than one song per artist.  An artist/band being featured on another artist/band''s song is okay, but it explicitly cannot be their song.  This made it more interesting for me since not only did I have to narrow down to a single song off of an album, I had to listen to songs and albums by other artists I may not have listened to before.' ||
+        E'\n\n' ||
+        'As far as songs I would switch out with other ones released in 2018, I would probably switch out only a couple at most.  I really enjoyed most of the music I listened to that year and haven''t discovered more than a couple songs released in 2018 since that I would replace the others with.' ||
+        E'\n\n' ||
+        'Out of my existing list, the three I''ve continued listening to the most is difficult to pin down, but most likely Starlight, What is Love?, and Voices in My Head.'),
+       (2019,
+        'This year actually was somewhat difficult to get enough songs for the list.  There were five albums that I primarily listened to because they were so good, meaning I didn''t listen to more artists I would have liked to because I had those albums almost exclusively on repeat at various times throughout the year.  If I did not create the rule of no more than one song per artist this list would have consisted of songs primarily by FEVER 333, BABYMETAL, TWICE, and The Maine.  I''m pretty sure the entire summer of 2019 I listened to almost exclusively FEVER 333, and October and November seemed as if BABYMETAL and TWICE had a reservation for my time.  I ultimately decided on enough songs to consist of a solid list, though.' ||
+        E'\n\n' ||
+        'As with 2018, there''s one song, maybe two I would switch out with a song on this list, but overall I think the list was a pretty good one.' ||
+        E'\n\n' ||
+        'Out of my existing list, the three I''ve continued listening to the most, without question, are Brand New Day, LOVE FOOLISH, and THE INNOCENT.'),
+       (2020,
+        'TWICE makes their third appearance, as does BABYMETAL (even if it is just a feature)!  If I had been more into TWICE in 2017, they would have made an appearance every year since I''ve started this.  Overall, I was somewhat pleased with the music released in 2020.  System of a Down, a favorite of mine, released their first music in over a decade.  Selena Gomez and DREAMCATCHER, a new find for me, had superb albums released at the beginning of the year (I vividly remember this because of COVID), so it was difficult picking one song from each album.  Besides those and the FEVER 333 song, though, I kind of struggled to really get a solid top 13.  John the Ghost is the singer for one of my favorite bands that has made many appearances already (The Maine), so that wasn''t very difficult, but otherwise there are a few songs I haven''t listened to much since.  I had hoped that quarantine would provide artists with some more time, but of course they may have easily just taken it as time off.  I had several concerts lined up for this year, and every single one got cancelled, so it would make sense.' ||
+        E'\n\n' ||
+        'Out of this year, the three songs I''ve continued to listen to are A Sweeter Place, UP NO MORE, and PRESENCE IS STRENGTH.'),
+       (2021,
+        'This year was, like 2019, a bit difficult to compile.  Most of the songs are songs I listened to towards the beginning of the year.  TWICE again makes an appearance, and another K-Pop artist (IU) makes a first appearance.  I''ve listened to several of the artists on the list previously, so it was nice to hear their newer music and to say I''m still a fan.  The Hunna was a band I discovered at a show for Jimmy Eat World years ago, so I was happy to enjoy some of their newer music.  As for some of the others (The Blue Stones, ERRA, IU, and Teenage Wrist), I loved discovering their music this year and obsessively listening to it.  While I was down in Georgia for work, these artists accompanied me while I was sitting in a warehouse for 11 hours a day.' ||
+        E'\n\n' ||
+        'For this year, the three songs that I''ve religiously listened to are Bad Place, Lilac, and Always The Same.  Lilac is a song I listened to over 40 times in a single day while I was in Georgia, for example!  I can''t say I''m proud of that detail.'),
+       (2022,
+        'This was once again another year that I found it difficult to find enough new music to fill the list.  ERRA and The Blue Stones make a return, and Electric Callboy was a fantastic discovery!  I was not surprised that TWICE made the list again.  When I first listened to Talk that Talk I wasn''t that impressed, but it quickly became one of my favorites of theirs.' ||
+        E'\n\n' ||
+        'Despite the trouble I had with finding songs to add to the list, I listen to most of the songs on this list a lot to this day.  Now that I''ve given more music from the year a chance there are songs I would certainly swap out with others that are on the list, but overall I enjoyed it.  The three songs on this list that I listen to the most still today are Neon, Loved You a Little, and Talk that Talk.'),
+       (2023,
+        'Finally, for the first time since I started this list, Avenged Sevenfold released a new album (their first since 2016).  Avenged Sevenfold has been my all time favorite band since 2008, so I always celebrate new music from them.  In 2017 they began "evolving" their album from 2016 by adding covers, but I didn''t quite want to add them to the list.  Besides that, there are several new additions that I am happy to have learned about (notably Calva Louise and Make Them Suffer).  MISAMO was a bit of a sheepish addition, however, since they''re a subunit of TWICE.' ||
+        E'\n\n' ||
+        'I still find myself listening to nearly every song on this list, and besides maybe one or two I can''t think of many other songs I would replace something on this list with.  Out of the songs on it, though, I''d say that the three songs I continue to listen to the most to this day are Cosmic, Ghost Of Me, and Essence.'),
+       (2024,
+        'Unlike a couple of the previous years, I found it difficult to actually trim this down to just 13. Unsurprisingly, TWICE has made it once again, and I''m sure this will be the case for 2025. I''m writing this retrospective a bit earlier than I have in previous years, so I only have maybe one or two songs that I''d replace in this list now.  Overall, however, I do like how diverse the music in this list seems to be, genre-wise; it''s a pretty solid representation of the music I listen to.  Little Big is a group my sister, friend, and I have been listening to since late 2019.  They''re a weird Russian rave group that makes some funny music and great music videos, and my sister, my friend, and I have gone to Chicago and Detroit to see them live now, and it was great both times.' ||
+        E'\n\n' ||
+        'Out of the songs in 2024, the three I certainly listen to the most still are RATATA, Suffocate, and Good Graces.'),
+       (2025,
+        'This year was surprisingly pretty difficult to narrow down to only 13 songs. Avenged Sevenfold is my favorite band, as I''ve mentioned, but they released a song that wasn''t even close to making the cut. TWICE even just barely made it as well. Although I''m not a Sleep Token fan, Caramel is an incredible song, and it ended up being my most played song of the year, so it''s no surprise that made the list. Three Days Grace was a surprising entry, too! The very first song I ever learned on guitar was Animal I Have Become over 15 years ago, and I stopped listening once Adam Gontier left, so it was refreshing being able to include them finally. Despite having not watched K-Pop Demon Hunters, Golden was a must include, considering I AM by IVE was included a couple years ago and Golden sounds almost identical to that song. 2025 was actually a pretty great year for music.'),
+        (2026,
+        'For the second time since I''ve begun these lists, Avenged Sevenfold released new music!  Unfortunately it wasn''t quite what I really like from them, but I grew to love it regardless.  Not only that, but The Cab finally made some new music again!  Last year they released an EP that I wasn''t a fan of, but they released a full album for the first time in 15 years this year!  I''ve known about The Cab since 2009 due to my sister, but I only really began appreciating their music back in 2014, so it''s nice to be able to finally include them in a list.  As for the rest of the list, I think it''s pretty solid!  Ariana Grande and UAU make the list for the second year in a row, but TWICE is missing for the first time since 2018 because they didn''t release anything this year (NAYEON is a member of TWICE though, so they''re here in spirit.)  Velcara is a new find, and I hope they''ll make the cut for future lists too!');
 ON CONFLICT (year) DO NOTHING;
 
-CREATE TABLE IF NOT EXISTS favorite_songs_of_year.songs (
+CREATE TABLE IF NOT EXISTS favorite_songs_of_year.songs
+(
     id               INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     song_name        TEXT NOT NULL,
     artist           TEXT NOT NULL,
@@ -59,24 +92,14 @@ CREATE TABLE IF NOT EXISTS favorite_songs_of_year.songs (
     is_single        BOOL NOT NULL,
     CONSTRAINT uq_favorite_songs_song_artist UNIQUE (song_name, artist),
     CONSTRAINT fk_favorite_songs_year
-    FOREIGN KEY (year)
-        REFERENCES favorite_songs_of_year.lists (year)
-        ON DELETE CASCADE
+        FOREIGN KEY (year)
+            REFERENCES favorite_songs_of_year.lists (year)
+            ON DELETE CASCADE
 );
 
 ---------- Initial songs ----------
-INSERT INTO favorite_songs_of_year.songs (
-    song_name,
-    artist,
-    album,
-    genre,
-    song_length,
-    apple_music_link,
-    spotify_link,
-    youtube_link,
-    year,
-    is_single
-)
+INSERT INTO favorite_songs_of_year.songs
+(song_name, artist, album, genre, song_length, apple_music_link, spotify_link, youtube_link, year, is_single)
 VALUES ('Bear Claws', 'The Academic', 'Tales from the Backseat', 'Alternative', '00:03:33',
         'https://music.apple.com/us/album/bear-claws/1710236954?i=1710237207',
         'https://open.spotify.com/album/4YP202ZTbhy7F9fSQsbKPL?highlight=spotify:track:7oBPSh4C7vvQ9F1mnyqwVe',
@@ -553,8 +576,63 @@ VALUES ('Bear Claws', 'The Academic', 'Tales from the Backseat', 'Alternative', 
        ('Good Luck', 'UAU', 'Playlist #You Are You - EP', 'K-Pop', '00:02:50',
         'https://music.apple.com/us/album/good-luck/1815640586?i=1815640590',
         'https://open.spotify.com/album/0Z9CrKIgLP09vWer1NGZBJ?highlight=spotify:track:0udrtzeQZZ0JiAxISndWnk',
-        'https://www.youtube.com/watch?v=KH-3HLUBCQo', 2025, FALSE)
+        'https://www.youtube.com/watch?v=KH-3HLUBCQo', 2025, FALSE),
 
-ON CONFLICT (song_name, artist) DO NOTHING;
+       ('hate that i made you love me', 'Ariana Grande', 'petal', 'Pop', '00:03:18',
+        'https://music.apple.com/us/album/hate-that-i-made-you-love-me/1895420989?i=6763656876',
+        'https://open.spotify.com/album/2k4FmEtXR0WiDW0Ac2QArT?highlight=spotify:track:3iy2QuCtCzpWnR6tia39AB',
+        'https://www.youtube.com/watch?v=82-jTNka3uc', 2026, FALSE),
+       ('STATICA', 'Avenged Sevenfold', 'STATICA - EP', 'Alternative', '00:05:34',
+        'https://music.apple.com/us/album/statica/6794143266?i=6794143269',
+        'https://open.spotify.com/album/10B4tVS3yJcETgj53m5Lcu?highlight=spotify:track:4c8HSe1ak7v6zoUb13oLdA',
+        'https://www.youtube.com/watch?v=cRgvfvES0ZU', 2026, FALSE),
+       ('On My Soul', 'Bruno Mars', 'The Romantic', 'Pop', '00:02:55',
+        'https://music.apple.com/us/album/on-my-soul/1866732792?i=1866733077',
+        'https://open.spotify.com/album/5z7kqc5UFmtNfZb2Rw7zHy?highlight=spotify:track:4i4BVY2JiH4mDSLIBdNGKD',
+        'https://www.youtube.com/watch?v=gpc5c5PMQiw', 2026, FALSE),
+       ('Locked and Loaded', 'The Cab', 'Chasing Crowns', 'Alternative', '00:02:55',
+        'https://music.apple.com/us/album/locked-and-loaded/1877138853?i=1877138865',
+        'https://open.spotify.com/album/74VrM15Trh4SzppmV3tY0D?highlight=spotify:track:4jfNTCmv4D39EGAuVHpPUL',
+        'https://www.youtube.com/watch?v=t7M0zdNPPFE', 2026, FALSE),
+       ('Open Wounds', 'Hollow Front', 'No Love Without Despair', 'Metal', '00:04:28',
+        'https://music.apple.com/us/album/open-wounds/6812602059?i=6812602072',
+        'https://open.spotify.com/album/7IfJVnYLQbym3MX5AnygzP?highlight=spotify:track:5TgQkeStEqQc0OQugwOl1z',
+        'https://www.youtube.com/watch?v=XBtENMGatiY', 2026, FALSE),
+       ('Twisting the Knife (feat. Mckenna Grace)', 'Ice Nine Kills',
+        'Twisting the Knife (feat. Mckenna Grace) - Single', 'Metal', '00:03:21',
+        'https://music.apple.com/us/album/twisting-the-knife-feat-mckenna-grace/1871023713?i=1871023730',
+        'https://open.spotify.com/album/5dvN1KoTSr93iYDPvr5ZL4?highlight=spotify:track:2DaR6GuQKi78Lq32oRv38C',
+        'https://www.youtube.com/watch?v=8sMdT9pkvKE', 2026, TRUE),
+       ('Molecular Conversion', 'Kim Dracula', 'Molecular Conversion - Single', 'Hard Rock', '00:03:53',
+        'https://music.apple.com/us/album/molecular-conversion/6791297967?i=6791297968',
+        'https://open.spotify.com/album/7Foc5QzspTaA0YLdT4dEoE?highlight=spotify:track:3H7xHy4qOTKYdBwE0secGZ',
+        'https://www.youtube.com/watch?v=Rz76Sat39ug', 2026, TRUE),
+       ('Alone For a Year', 'The Maine', 'Joy Next Door', 'Alternative', '00:03:23',
+        'https://music.apple.com/us/album/alone-for-a-year/1895332791?i=6763479234',
+        'https://open.spotify.com/album/6o07I38dK4fk52rM4QcI49?highlight=spotify:track:0EMGGhUTAlvc3W0LRkJRbP',
+        'https://www.youtube.com/watch?v=pjmhcmKpKZI', 2026, FALSE),
+       ('SHiVER', 'NAYEON', 'NA-sty', 'K-Pop', '00:02:33',
+        'https://music.apple.com/us/album/shiver/6828812151?i=6828812452',
+        'https://open.spotify.com/album/3tIBmcUeEPgO0slyA1lidF?highlight=spotify:track:2wJnnIVMwtJ12kb8DCp5Ti',
+        'https://www.youtube.com/watch?v=FoJ-CYXPuZ0', 2026, FALSE),
+       ('expectations', 'Olivia Rodrigo', 'you seem pretty sad for a girl so in love', 'Pop', '00:03:42',
+        'https://music.apple.com/us/album/expectations/1889992111?i=1889992129',
+        'https://open.spotify.com/album/3WZZF72ihlKPZBS4zSsNHl?highlight=spotify:track:25nbeJzxF3dwvtTq57QKZi',
+        'https://www.youtube.com/watch?v=nBv5BzFpvvE', 2026, FALSE),
+       ('Bruised Sky', 'Poppy', 'Empty Hands', 'Metal', '00:03:41',
+        'https://music.apple.com/us/album/bruised-sky/1852046141?i=1852046145',
+        'https://open.spotify.com/album/5lBm36eO5Us3NpTXaA9t9C?highlight=spotify:track:4EfQBzzgI2cFistw09c09N',
+        'https://www.youtube.com/watch?v=FvaPXCV4cVc', 2026, FALSE),
+       ('Stand By Me', 'UAU', 'Playlist #Your Youth - EP', 'K-Pop', '00:03:14',
+        'https://music.apple.com/us/album/stand-by-me/6782732304?i=6782732310',
+        'https://open.spotify.com/album/0SXSJGq70vyCzasqsppeoa?highlight=spotify:track:5ZMXPZvpO3sDvIoKNUKECq',
+        'https://www.youtube.com/watch?v=uSJeRfXoPtE', 2026, FALSE),
+       ('Soar', 'Velcara', 'Soar - Single', 'Rock', '00:04:28',
+        'https://music.apple.com/us/album/soar/6832581083?i=6832581092',
+        'https://open.spotify.com/album/24P4wwWUMm6Z8DKpqm3gr6?highlight=spotify:track:29es9AQthFdiZvkUzNhfaL',
+        'https://www.youtube.com/watch?v=mEasA4GbyNw', 2026, TRUE);
+
+ON CONFLICT (song_name, artist)
+DO NOTHING;
 
 COMMIT;
